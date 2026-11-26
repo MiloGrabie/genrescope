@@ -26,6 +26,30 @@ micro → AudioWorklet (capture-worklet.js) → Worker (worker.js)
 - `mel.js` reproduit `TensorflowInputMusiCNN` d'Essentia sans dépendre d'Essentia (AGPL). Vérification : `node scripts/check-mel.mjs`.
 - `node scripts/check-model.mjs` teste le modèle hors navigateur sur un beat synthétique.
 
+## Corrections des utilisateurs
+
+Sur chaque carte, « Corriger » permet d'écrire jusqu'à 5 styles (suggestions parmi les 400, texte libre accepté).
+La 1re fois, l'utilisateur choisit « Enregistrer et partager » ou « Enregistrer sans partager » ; il peut changer
+d'avis via « Partage des corrections » en bas de l'écran (retirer l'accord vide la file d'attente).
+
+Avec l'accord, `feedback.js` ajoute une ligne à la table Supabase `corrections` : `tags`, `predicted` (top 5),
+`seconds`, `model`, `consent_version` (version du texte accepté) et l'empreinte du son (1280 valeurs du modèle
+moyennées sur l'écoute, en int8 base64 : `valeur = octet signé × embedding_scale`). **Jamais d'audio.**
+Une correction modifiée ajoute une nouvelle ligne avec le même `correction_id` ; la vue `latest_corrections`
+garde la dernière. Ces empreintes suffisent pour entraîner une nouvelle tête de classification.
+
+### Mise en route de Supabase
+
+1. Crée un projet sur [supabase.com](https://supabase.com) (offre gratuite).
+2. **SQL Editor** → colle le contenu de [`supabase/schema.sql`](supabase/schema.sql) → **Run**.
+3. **Project Settings → API** : copie l'URL du projet et la clé publique (`anon` ou `sb_publishable_…`) dans
+   `SUPABASE_URL` et `SUPABASE_KEY` en haut de `public/feedback.js`.
+   Cette clé est publique par nature : elle ne permet que d'**ajouter** des corrections (ni lire, ni modifier).
+   Ne mets **jamais** la clé `service_role` / `sb_secret_…` dans l'appli.
+4. Lis les données depuis le tableau de bord (**Table Editor**) ou avec la clé secrète, côté entraînement.
+
+Tant que `SUPABASE_URL` est vide, les corrections attendent sur l'appareil (200 au plus) et partent ensuite.
+
 ## Licences
 
 - Modèle **Discogs-EffNet** (MTG-UPF) : **CC BY-NC-SA 4.0**, usage non commercial uniquement. Il faudra le remplacer pour un usage commercial.

@@ -138,6 +138,7 @@ async function analyse() {
     postMessage({
       type: 'prediction',
       activations: out[outputName].data,
+      embedding: out.embeddings?.data, // 1280 valeurs : empreinte du son (pas l'audio), pour les corrections
       rms,
       gen,
       ms: Math.round(performance.now() - t0),

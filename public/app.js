@@ -1,6 +1,7 @@
 // Interface : capture micro, envoi au worker, lissage et affichage des styles.
 import { DEFAULT_MODEL } from './catalog.js';
-import { createStack } from './history.js';
+import { createStack, showTags } from './history.js';
+import { consent, setConsent, share, flush, encodeEmbedding } from './feedback.js';
 
 const TOP_N = 5;
 const MIN_CONFIDENCE = 0.08; // en dessous : « incertain »
@@ -24,6 +25,7 @@ const els = {
 let labels = [];
 let smoothed = null; // moyenne pondérée de toutes les analyses depuis le début de l'écoute
 let sums = null;     // somme pondérée des activations
+let embSums = null;  // somme pondérée des empreintes du son (même pondération)
 let totalWeight = 0; // somme des poids
 let lastRender = 0;  // instant de la dernière analyse (pour l'estompage)
 let loudnessRef = 0; // volume de référence du morceau (pic avec décroissance lente)
@@ -33,6 +35,7 @@ const model = DEFAULT_MODEL;
 let windowSeconds = 2; // durée d'audio par analyse, donnée par le worker une fois le modèle chargé
 let liveTop = [];      // classement en direct [{ style, genre, score }]
 let session = null;    // écoute en cours : { start, entry, lastSave }
+let liveEntry = null;  // analyse montrée par la carte en direct (reste après « Arrêter »)
 
 // Pile de cartes : direct + analyses enregistrées. Le classement suit la carte du dessus.
 const stack = createStack({
@@ -40,6 +43,7 @@ const stack = createStack({
   liveCard: $('liveCard'),
   onShow: (entry) => renderRanking(entry ? entry.top : liveTop),
   onDelete: (restore) => toast('Analyse supprimée', restore),
+  onFix: (entry) => openFix(entry),
 });
 
 const worker = new Worker('./worker.js', { type: 'module' });
@@ -66,7 +70,7 @@ worker.onmessage = ({ data }) => {
       }
       break;
     case 'prediction':
-      if (audio) render(data.activations, data.rms, data.ms);
+      if (audio) render(data.activations, data.embedding, data.rms, data.ms);
       break;
     case 'error':
       els.status.textContent = `Erreur : ${data.message}`;
@@ -74,7 +78,7 @@ worker.onmessage = ({ data }) => {
   }
 };
 
-fetch('./models/labels.json').then((r) => r.json()).then((l) => { labels = l; });
+fetch('./models/labels.json').then((r) => r.json()).then((l) => { labels = l; fillStyleList(); });
 worker.postMessage({ type: 'load', model });
 
 $('modelLink').textContent = model.name;
@@ -91,7 +95,7 @@ function weightOf(activations, rms) {
   return energy * confidence;
 }
 
-function render(activations, rms, ms) {
+function render(activations, embedding, rms, ms) {
   const weight = weightOf(activations, rms);
   // Moyenne pondérée glissante : chaque analyse compte selon son poids, et les plus anciennes
   // s'estompent progressivement (demi-vie HALF_LIFE_S), ce qui efface peu à peu le début d'un
@@ -102,6 +106,10 @@ function render(activations, rms, ms) {
   if (!sums) sums = new Float64Array(activations.length);
   for (let i = 0; i < sums.length; i++) sums[i] = sums[i] * decay + weight * activations[i];
   totalWeight = totalWeight * decay + weight;
+  if (embedding) {
+    if (!embSums) embSums = new Float64Array(embedding.length);
+    for (let i = 0; i < embSums.length; i++) embSums[i] = embSums[i] * decay + weight * embedding[i];
+  }
   if (totalWeight < 1e-6) return;
   if (!smoothed) smoothed = new Float32Array(activations.length);
   for (let i = 0; i < smoothed.length; i++) smoothed[i] = sums[i] / totalWeight;
@@ -130,13 +138,17 @@ function render(activations, rms, ms) {
 function record(confident) {
   if (!session || (!session.entry && !confident)) return;
   const now = Date.now();
+  const embedding = embSums && encodeEmbedding(Array.from(embSums, (v) => v / totalWeight));
   if (!session.entry) {
-    session.entry = { id: session.start, start: session.start, end: now, top: liveTop };
+    session.entry = { id: session.start, start: session.start, end: now, top: liveTop, embedding };
+    liveEntry = session.entry;
     stack.upsert(session.entry);
     stack.setLive(session.entry.id);
+    showLiveFix();
   } else if (confident) {
     session.entry.end = now;
     session.entry.top = liveTop;
+    session.entry.embedding = embedding;
     stack.upsert(session.entry);
   }
   if (now - session.lastSave > SAVE_EVERY_MS) { session.lastSave = now; stack.save(); }
@@ -161,6 +173,9 @@ function renderRanking(top) {
 function resetResults() {
   smoothed = null;
   sums = null;
+  embSums = null;
+  liveEntry = null;
+  showLiveFix();
   totalWeight = 0;
   lastRender = 0;
   loudnessRef = 0;
@@ -230,9 +245,181 @@ function stop() {
     : session?.entry ? 'Enregistré · réappuie pour analyser un autre morceau'
     : 'En pause · réappuie pour analyser un autre morceau';
   stack.save();
+  // L'analyse est terminée : si elle a été corrigée pendant l'écoute, on partage la version finale
+  if (session?.entry?.correction) share(session.entry, model);
   session = null;
   els.viz.hidden = true;
 }
+
+// --- Correction d'une analyse ---------------------------------------------------
+// L'utilisateur écrit les styles qu'il entend (plusieurs possibles, même hors des 400).
+// La 1re fois, on lui demande s'il accepte de partager ses corrections pour entraîner le modèle.
+const MAX_TAGS = 5;
+const TAG_HINT = 'Écris un style puis Entrée ou virgule. Jusqu\'à 5 styles, même hors des 400 connus.';
+const fix = {
+  dialog: $('fixDialog'), form: $('fixForm'), predicted: $('fixPredicted'),
+  field: $('tagField'), list: $('tagList'), input: $('tagInput'), hint: $('tagHint'),
+  ask: $('consentAsk'), state: $('consentState'),
+  actions: $('fixActions'), actionsAsk: $('fixActionsAsk'),
+};
+let fixEntry = null;
+let tags = [];
+
+const CONSENT_TEXT = 'Tes corrections peuvent servir à entraîner le modèle. Seraient envoyés : les styles que tu as '
+  + 'écrits, la proposition du modèle et une empreinte numérique du son (1280 nombres calculés par le modèle). '
+  + 'Jamais l\'enregistrement : impossible de réécouter le morceau à partir de l\'empreinte. Aucun compte, aucun '
+  + 'identifiant. Tu peux changer d\'avis à tout moment, en bas de l\'écran.';
+document.querySelectorAll('.consent-what').forEach((p) => { p.textContent = CONSENT_TEXT; });
+
+function fillStyleList() {
+  const names = [...new Set(labels.map((l) => l.style))].sort((a, b) => a.localeCompare(b, 'fr'));
+  $('styleList').replaceChildren(...names.map((n) => Object.assign(document.createElement('option'), { value: n })));
+}
+
+/** Bouton « Corriger » de la carte en direct : dès qu'il y a un résultat. */
+function showLiveFix() {
+  $('liveFix').hidden = !liveEntry;
+  showTags($('liveTags'), liveEntry);
+}
+$('liveFix').addEventListener('click', () => liveEntry && openFix(liveEntry));
+
+/** Orthographe des 400 styles connus si le texte en est un (casse et espaces ignorés). */
+function canonical(text) {
+  const t = text.trim().replace(/\s+/g, ' ');
+  const known = labels.find((l) => l.style.toLowerCase() === t.toLowerCase());
+  return known ? known.style : t;
+}
+
+function renderTags() {
+  fix.list.replaceChildren(...tags.map((tag, i) => {
+    const li = document.createElement('li');
+    li.append(tag);
+    const del = Object.assign(document.createElement('button'), { type: 'button', textContent: '×' });
+    del.setAttribute('aria-label', `Retirer ${tag}`);
+    del.addEventListener('click', () => { tags.splice(i, 1); renderTags(); fix.input.focus(); });
+    li.append(del);
+    return li;
+  }));
+  const full = tags.length >= MAX_TAGS;
+  fix.input.disabled = full;
+  fix.input.placeholder = full ? '' : tags.length ? 'Un autre style ?' : 'Ex. : Deep House';
+  fix.hint.textContent = full ? `${MAX_TAGS} styles maximum.` : TAG_HINT;
+}
+
+/** Ajoute le texte en cours de saisie comme style. */
+function addTag() {
+  const tag = canonical(fix.input.value.replace(/,/g, ''));
+  fix.input.value = '';
+  if (!tag || tags.length >= MAX_TAGS) return;
+  if (!tags.some((t) => t.toLowerCase() === tag.toLowerCase())) tags.push(tag);
+  renderTags();
+}
+
+fix.input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ',') {
+    if (!fix.input.value.trim()) return; // Entrée sur un champ vide : enregistre
+    e.preventDefault();
+    addTag();
+  } else if (e.key === 'Backspace' && !fix.input.value && tags.length) {
+    tags.pop();
+    renderTags();
+  }
+});
+// Virgule tapée au clavier mobile (keydown peu fiable) ou style choisi dans la liste de suggestions
+fix.input.addEventListener('input', (e) => {
+  if (fix.input.value.includes(',')) addTag();
+  else if ((e.inputType === 'insertReplacementText' || !e.inputType) && labels.some((l) => l.style === fix.input.value)) addTag();
+});
+fix.field.addEventListener('click', (e) => { if (e.target === fix.field || e.target === fix.list) fix.input.focus(); });
+
+/** Phrase rappelant le choix de partage (avec un lien « Modifier » dans la fenêtre de correction). */
+function showConsentState(el, withChange) {
+  const c = consent();
+  el.hidden = !c;
+  el.replaceChildren(c === 'yes'
+    ? 'Tes corrections sont partagées anonymement pour améliorer le modèle. '
+    : 'Tes corrections restent sur ton appareil. ');
+  if (withChange) {
+    const change = Object.assign(document.createElement('button'), { type: 'button', className: 'linklike', textContent: 'Modifier' });
+    change.addEventListener('click', openShare);
+    el.append(change);
+  }
+}
+
+function openFix(entry) {
+  if (!entry) return;
+  fixEntry = entry;
+  tags = [...(entry.correction?.tags || [])];
+  fix.predicted.textContent = `${entry.top[0].style} (${entry.top[0].genre})`;
+  fix.input.value = '';
+  renderTags();
+  const ask = consent() === null;
+  fix.ask.hidden = !ask;
+  fix.actions.hidden = ask;
+  fix.actionsAsk.hidden = !ask;
+  showConsentState(fix.state, true);
+  fix.dialog.showModal();
+  fix.input.focus();
+}
+
+$('fixCancel').addEventListener('click', () => fix.dialog.close());
+fix.form.addEventListener('submit', (e) => {
+  const choice = e.submitter?.value || 'save';
+  if (fix.input.value.trim()) addTag();
+  if (!tags.length) {
+    e.preventDefault();
+    fix.hint.textContent = 'Écris au moins un style.';
+    fix.input.focus();
+    return;
+  }
+  if (choice === 'share') setConsent('yes');
+  else if (choice === 'private') setConsent('no');
+
+  const entry = fixEntry;
+  entry.correction = { id: entry.correction?.id || newId(), tags: [...tags], at: Date.now() };
+  stack.upsert(entry);
+  stack.save();
+  stack.refresh(entry);
+  if (entry === liveEntry) showLiveFix();
+  // Pendant l'écoute, l'analyse évolue encore : on partagera la version finale à l'arrêt
+  if (entry !== session?.entry) share(entry, model);
+  toast(consent() === 'yes' ? 'Correction enregistrée, merci de la partager !' : 'Correction enregistrée');
+});
+
+function newId() {
+  try { return crypto.randomUUID(); } catch { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`; }
+}
+
+// --- Accord pour le partage (modifiable depuis le bas de l'écran) -----------------
+const shareDialog = $('shareDialog');
+function openShare() {
+  showConsentState($('shareState'), false);
+  shareDialog.returnValue = '';
+  shareDialog.showModal();
+}
+$('shareSettings').addEventListener('click', openShare);
+shareDialog.addEventListener('close', () => {
+  const v = shareDialog.returnValue;
+  if (v !== 'yes' && v !== 'no') return;
+  if (v !== consent()) toast(v === 'yes' ? 'Tes corrections seront partagées, merci !' : 'Tes corrections ne seront plus partagées');
+  setConsent(v);
+  if (fix.dialog.open) {
+    // Choix fait depuis la fenêtre de correction : on passe au bouton « Enregistrer » simple
+    fix.ask.hidden = true;
+    fix.actions.hidden = false;
+    fix.actionsAsk.hidden = true;
+    showConsentState(fix.state, true);
+  }
+});
+// Toucher le fond ferme la fenêtre
+for (const d of [fix.dialog, shareDialog]) {
+  d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect(); // la marge intérieure de la fenêtre ne compte pas
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+}
+flush();
 
 function drawViz() {
   const canvas = els.viz;

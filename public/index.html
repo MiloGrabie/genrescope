@@ -39,8 +39,10 @@
 
     <div class="stack" id="stack" tabindex="0" role="region" aria-label="Analyses : glisse ou touche la carte pour voir l'historique">
     <section class="result" id="liveCard" aria-live="polite">
-      <div class="card-top"><p class="family" id="family"></p></div>
+      <div class="card-top"><p class="family" id="family"></p>
+        <button class="fix" id="liveFix" type="button" hidden>Corriger</button></div>
       <p class="style" id="style">Prêt à écouter</p>
+      <p class="tags" id="liveTags" hidden></p>
       <p class="about" id="about">Détecte en direct le style de la musique que ton téléphone entend, parmi 400 sous-genres. Même un morceau inconnu : pas besoin qu'il soit référencé.</p>
       <p class="status" id="status">Chargement du modèle…</p>
       <div class="progress" id="progress"><div id="progressBar"></div></div>
@@ -59,8 +61,53 @@
       100&nbsp;% local, aucun son envoyé<span id="offline" hidden> · fonctionne hors ligne</span> · Modèle
       <a id="modelLink" href="https://essentia.upf.edu/models.html" target="_blank" rel="noopener">Discogs-EffNet</a>
       (MTG-UPF, CC&nbsp;BY-NC-SA)
+      · <button class="linklike" id="shareSettings" type="button">Partage des corrections</button>
     </footer>
   </main>
+
+  <!-- Correction d'une analyse : styles écrits par l'utilisateur -->
+  <dialog class="sheet" id="fixDialog" aria-labelledby="fixTitle">
+    <form method="dialog" id="fixForm">
+      <h2 id="fixTitle">Corriger l'analyse</h2>
+      <p class="sheet-sub">Le modèle a proposé <b id="fixPredicted"></b></p>
+      <label class="field-label" for="tagInput">Quels styles entends-tu&nbsp;?</label>
+      <div class="tag-field" id="tagField">
+        <ul class="tag-list" id="tagList"></ul>
+        <input id="tagInput" list="styleList" autocomplete="off" autocapitalize="words" enterkeyhint="enter"
+          maxlength="40" placeholder="Ex. : Deep House">
+      </div>
+      <p class="hint" id="tagHint">Écris un style puis Entrée ou virgule. Jusqu'à 5 styles, même hors des 400 connus.</p>
+      <datalist id="styleList"></datalist>
+
+      <div class="consent" id="consentAsk" hidden>
+        <p><b>Aider à améliorer le modèle&nbsp;?</b></p>
+        <p class="consent-what"></p>
+      </div>
+      <p class="consent-state" id="consentState" hidden></p>
+
+      <div class="sheet-actions" id="fixActions">
+        <button type="button" class="btn" id="fixCancel">Annuler</button>
+        <button type="submit" class="btn primary" id="fixSave" value="save">Enregistrer</button>
+      </div>
+      <div class="sheet-actions stacked" id="fixActionsAsk" hidden>
+        <button type="submit" class="btn primary" value="share">Enregistrer et partager</button>
+        <button type="submit" class="btn" value="private">Enregistrer sans partager</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Accord pour le partage des corrections (modifiable à tout moment) -->
+  <dialog class="sheet" id="shareDialog" aria-labelledby="shareTitle">
+    <form method="dialog">
+      <h2 id="shareTitle">Partage des corrections</h2>
+      <p class="consent-what"></p>
+      <p class="consent-state" id="shareState"></p>
+      <div class="sheet-actions stacked">
+        <button type="submit" class="btn primary" value="yes">Partager mes corrections</button>
+        <button type="submit" class="btn" value="no">Ne pas partager</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>

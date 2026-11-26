@@ -5,7 +5,7 @@
 // sous le doigt. Clavier : → suivante, ← précédente, Début : retour au direct.
 
 const KEY = 'history';
-const MAX_ENTRIES = 500;   // ~300 octets par analyse : ~150 Ko au maximum, pas besoin de purge par date
+const MAX_ENTRIES = 500;   // ~2 Ko par analyse (dont l'empreinte du son) : ~1 Mo au maximum, pas besoin de purge par date
 const VISIBLE = 3;         // cartes dessinées dans la pile (la 1re + 2 qui dépassent)
 const SWIPE_PX = 70;       // distance de glissement qui valide le changement de carte
 const COLORS = ['var(--cyan)', 'var(--pink)', 'var(--green)'];
@@ -34,11 +34,18 @@ function when(t) {
   return `${day[0].toUpperCase()}${day.slice(1)}, ${time}`;
 }
 
+/** Affiche la correction de l'utilisateur sous le style proposé par le modèle. */
+export function showTags(el, entry) {
+  const tags = entry?.correction?.tags || [];
+  el.hidden = !tags.length;
+  el.textContent = tags.length ? `Ta correction : ${tags.join(' · ')}` : '';
+}
+
 /**
  * @param {{ root: HTMLElement, liveCard: HTMLElement, onShow: (entry: object|null) => void,
- *           onDelete: (restore: () => void) => void }} opts
+ *           onDelete: (restore: () => void) => void, onFix: (entry: object) => void }} opts
  */
-export function createStack({ root, liveCard, onShow, onDelete }) {
+export function createStack({ root, liveCard, onShow, onDelete, onFix }) {
   let history = load(); // de la plus récente à la plus ancienne
   let liveId = null;    // analyse affichée par la carte en direct (pas de doublon dans la pile)
   let index = 0;        // position de la carte du dessus (0 = carte en direct)
@@ -64,12 +71,15 @@ export function createStack({ root, liveCard, onShow, onDelete }) {
     el.className = 'result card past';
     el.innerHTML = `
       <div class="card-top"><p class="family"></p>
+        <button class="fix" type="button">Corriger</button>
         <button class="del" type="button" aria-label="Supprimer cette analyse" title="Supprimer">×</button></div>
       <p class="style"></p>
+      <p class="tags" hidden></p>
       <p class="status"></p>`;
     el.querySelector('.family').textContent = entry.top[0].genre;
     el.querySelector('.style').textContent = entry.top[0].style;
     el.querySelector('.del').addEventListener('click', () => remove(entry));
+    el.querySelector('.fix').addEventListener('click', () => onFix(entryOf(key)));
     cards.set(key, el);
     return el;
   }
@@ -113,6 +123,7 @@ export function createStack({ root, liveCard, onShow, onDelete }) {
     if (!entry) return;
     el.style.setProperty('--card-bg', COLORS[(pos - 1) % COLORS.length]);
     el.querySelector('.status').textContent = `${when(entry.start)} · écouté ${duration(entry.end - entry.start)}`;
+    showTags(el.querySelector('.tags'), entry);
   }
 
   const offscreen = (dir) => `translateX(${dir * 130}%) rotate(${dir * 14}deg)`;
@@ -265,6 +276,12 @@ export function createStack({ root, liveCard, onShow, onDelete }) {
     /** Analyse représentée par la carte en direct (null : nouvelle écoute). */
     setLive(id) { if (liveId !== id) { liveId = id; layout(); } },
     goLive: () => goTo(0),
+    /** Redessine la carte d'une analyse (après une correction). */
+    refresh(entry) {
+      const key = String(entry.id);
+      const el = cards.get(key);
+      if (el) paint(el, key, keys().indexOf(key));
+    },
     isLive: () => index === 0,
     /** Vrai s'il y a au moins une analyse passée derrière la carte en direct. */
     hasPast: () => keys().length > 1,
