@@ -66,6 +66,9 @@ python scripts/everynoise/train.py            # tête linéaire 1280 → genres 
   Pour un essai : `fetch.mjs --limit 50` (50 premiers genres) ou `--only "deep house,techno"`.
 - `embed.mjs` traite chaque extrait de 30 s comme l'appli traite le micro (fenêtres de 2 s, niveau normalisé)
   et stocke la moyenne des 1280 valeurs, au même format que les corrections. **Aucun audio n'est conservé.**
+- Les empreintes déjà calculées (55 165 extraits, ~4 h de calcul) sont versionnées dans `models/everynoise/` :
+  pour reprendre sans tout recalculer, recrée `data/everynoise/` à partir de `catalog.jsonl.gz` et des
+  `embeddings/part-*.jsonl.gz` concaténés en `embeddings.jsonl` (et `failed.jsonl.gz` → `failed.jsonl`).
 - La dernière tête entraînée est versionnée dans `models/everynoise/` (pas encore utilisée par l'appli).
 - Sortie : `data/everynoise/head/everynoise-head.bin` (poids int8) et `.json` (genres, échelles, biais, scores de validation).
 - Les extraits viennent de Spotify et Every Noise n'est plus mis à jour depuis fin 2023 : une partie des liens
