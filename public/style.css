@@ -292,6 +292,34 @@ header h1 span {
   box-shadow: var(--shadow-sm);
 }
 .ranking:empty { display: none; }
+.ranking li.note { display: block; font-size: 0.85rem; font-weight: 500; }
+
+/* Choix du classement, collé au-dessus de la liste (masqué tant qu'elle est vide) */
+.view-switch {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin: 14px 0 -11px; /* la liste garde sa marge : le bouton vient se poser sur son bord */
+}
+.view-switch:has(+ .ranking:empty) { display: none; }
+.view-switch button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  font: 700 0.72rem/1 "Space Grotesk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--paper);
+  color: var(--text);
+  border: var(--border);
+  cursor: pointer;
+}
+.view-switch button + button { border-left: 0; }
+.view-switch button[aria-pressed="true"] { background: var(--yellow); color: var(--on-color); }
 .ranking li {
   display: grid;
   grid-template-columns: 1fr auto;
