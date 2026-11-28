@@ -49,7 +49,8 @@ if (!(await exists(modelPath))) {
   await writeFile(modelPath, await fetchRetry(BASE + 'discogs-effnet-bsdynamic-1.onnx'));
 }
 
-const meta = JSON.parse(await fetchRetry(BASE + 'discogs-effnet-bsdynamic-1.json'));
+// Noms des 400 styles : copie versionnée dans models/ (le serveur du MTG est parfois injoignable)
+const meta = JSON.parse(await readFile(join(root, 'models', 'discogs-effnet', 'discogs-effnet-bsdynamic-1.json'), 'utf8'));
 const labels = meta.classes.map((c) => {
   const [genre, style] = c.split('---');
   return { genre, style };
