@@ -9,6 +9,16 @@ const MAX_ENTRIES = 500;   // ~2 Ko par analyse (dont l'empreinte du son) : ~1 M
 const VISIBLE = 3;         // cartes dessinées dans la pile (la 1re + 2 qui dépassent)
 const SWIPE_PX = 70;       // distance de glissement qui valide le changement de carte
 const COLORS = ['var(--cyan)', 'var(--pink)', 'var(--green)'];
+// Aide à la découverte du geste : affichée tant que l'utilisateur n'a jamais changé de carte.
+const HINT_KEY = 'swipeHintSeen';
+const NUDGE_KEY = 'swipeNudges';
+const MAX_NUDGES = 3;      // la carte « fait signe » au plus une fois par ouverture, 3 fois en tout
+const NUDGE_DELAY = 900;   // laisse la pile se poser avant l'animation
+
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } },
+};
 
 function load() {
   try {
@@ -52,6 +62,47 @@ export function createStack({ root, liveCard, onShow, onDelete, onFix }) {
   let dirty = false;    // modifications pas encore enregistrées
   const cards = new Map([['live', liveCard]]);
   liveCard.classList.add('card');
+
+  // Indication sous la pile + petite animation de la carte du dessus, jusqu'au 1er changement de carte
+  let learned = store.get(HINT_KEY) === '1';
+  let nudged = false;   // déjà animée pendant cette ouverture
+  let nudgeTimer = 0;
+  const hint = document.createElement('p');
+  hint.className = 'swipe-hint';
+  hint.hidden = true;
+  root.after(hint);
+
+  function updateHint(count) {
+    hint.hidden = learned || count < 1 || index > 0;
+    if (hint.hidden) return;
+    hint.textContent = count === 1
+      ? '← Glisse la carte pour revoir ta dernière analyse'
+      : `← Glisse la carte pour revoir tes ${count} analyses`;
+    if (!nudged && !nudgeTimer && Number(store.get(NUDGE_KEY) || 0) < MAX_NUDGES
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      nudgeTimer = setTimeout(nudge, NUDGE_DELAY);
+    }
+  }
+
+  function nudge() {
+    nudgeTimer = 0;
+    const el = front();
+    if (learned || drag || index !== 0 || !el || document.hidden) return;
+    nudged = true;
+    store.set(NUDGE_KEY, String(Number(store.get(NUDGE_KEY) || 0) + 1));
+    el.classList.add('nudge');
+    el.addEventListener('animationend', () => el.classList.remove('nudge'), { once: true });
+  }
+
+  function markLearned() {
+    clearTimeout(nudgeTimer);
+    nudgeTimer = 0;
+    for (const el of cards.values()) el.classList.remove('nudge');
+    if (learned) return;
+    learned = true;
+    store.set(HINT_KEY, '1');
+    hint.hidden = true;
+  }
 
   const keys = () => ['live', ...history.filter((e) => e.id !== liveId).map((e) => String(e.id))];
   const entryOf = (key) => history.find((e) => String(e.id) === key) || null;
@@ -114,6 +165,7 @@ export function createStack({ root, liveCard, onShow, onDelete, onFix }) {
       paint(el, key, index + depth);
     });
     root.classList.toggle('has-history', all.length > 1);
+    updateHint(all.length - 1);
     onShow(entryOf(visible[0]));
   }
 
@@ -151,12 +203,14 @@ export function createStack({ root, liveCard, onShow, onDelete, onFix }) {
   function next() {
     const all = keys();
     if (all.length < 2) return;
+    markLearned();
     throwOut(all[index], -1);
     if (index < all.length - 1) { index++; layout(); } else { index = 0; layout(-1); }
   }
   /** Carte précédente : revient de la gauche, là où elle était partie. */
   function prev() {
     if (index === 0) return;
+    markLearned();
     index--;
     layout(-1);
   }
@@ -192,6 +246,7 @@ export function createStack({ root, liveCard, onShow, onDelete, onFix }) {
     const el = front();
     if (!el || e.button > 0 || !el.contains(e.target) || e.target.closest('button, a')) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null };
+    el.classList.remove('nudge'); // l'animation ne doit pas se battre avec le doigt
   });
   root.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;

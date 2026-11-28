@@ -188,6 +188,28 @@ header h1 span {
 .stack:focus-visible .card[data-depth="0"] { outline: 3px dashed var(--line); outline-offset: 5px; }
 @media (prefers-reduced-motion: reduce) { .stack > .card { transition: none; } }
 
+/* Découverte du geste : la carte du dessus glisse un peu à gauche et revient,
+   et une indication sous la pile, jusqu'au 1er changement de carte. */
+.stack > .card.nudge[data-depth="0"] { animation: nudge 1.4s cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes nudge {
+  0%   { transform: none; }
+  28%  { transform: translateX(-56px) rotate(-6deg); }
+  48%  { transform: translateX(6px) rotate(0.6deg); }
+  62%  { transform: translateX(-22px) rotate(-2.4deg); }
+  80%  { transform: translateX(2px); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .stack > .card.nudge { animation: none; } }
+.swipe-hint {
+  margin: 10px 0 0; /* au-delà des cartes d'historique qui dépassent */
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.75;
+}
+.swipe-hint[hidden] { display: none; }
+.swipe-hint:not([hidden]) + .ranking { margin-top: 0; }
+
 .card-top { display: flex; align-items: flex-start; gap: 8px; }
 .card-top .family { margin-right: auto; }
 .del {
