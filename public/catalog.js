@@ -3,6 +3,17 @@
 // Tous partagent la même entrée (mel 96 bandes de mel.js) et les 400 styles de labels.json.
 export const MODELS = [
   {
+    // Discogs-EffNet dont la dernière couche a été réentraînée avec les extraits Every Noise
+    // (scripts/everynoise/merge.py, réglage keep 0,003 : voir models/everynoise/merge-report.json)
+    id: 'effnet-everynoise',
+    name: 'Discogs-EffNet + Every Noise',
+    note: '17 Mo · fenêtre 2 s',
+    file: './models/discogs-effnet-everynoise-1.onnx',
+    bytes: 18027718,
+    frames: 128,
+    output: 'activations',
+  },
+  {
     id: 'effnet',
     name: 'Discogs-EffNet',
     note: '17 Mo · fenêtre 2 s',
@@ -24,4 +35,4 @@ export const MODELS = [
   },
 ];
 
-export const DEFAULT_MODEL = MODELS[0];
+export const DEFAULT_MODEL = MODELS[0]; // effnet-everynoise

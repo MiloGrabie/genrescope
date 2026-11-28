@@ -49,6 +49,10 @@ if (!(await exists(modelPath))) {
   await writeFile(modelPath, await fetchRetry(BASE + 'discogs-effnet-bsdynamic-1.onnx'));
 }
 
+// Modèle fusionné (dernière couche réentraînée avec Every Noise), versionné dans models/
+await copyFile(join(root, 'models', 'discogs-effnet', 'discogs-effnet-everynoise-1.onnx'), join(models, 'discogs-effnet-everynoise-1.onnx'));
+console.log('copié le modèle Discogs-EffNet + Every Noise');
+
 // Noms des 400 styles : copie versionnée dans models/ (le serveur du MTG est parfois injoignable)
 const meta = JSON.parse(await readFile(join(root, 'models', 'discogs-effnet', 'discogs-effnet-bsdynamic-1.json'), 'utf8'));
 const labels = meta.classes.map((c) => {
