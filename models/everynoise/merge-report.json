@@ -1,0 +1,12 @@
+{
+ "top1_avant": 0.267840593141798,
+ "top5_avant": 0.5634847080630213,
+ "top1_apres": 0.32252085264133457,
+ "top5_apres": 0.6200185356811863,
+ "stabilite_hors_genres": 0.8400895856662934,
+ "nouveau_1er_dans_top3": 0.9809630459126539,
+ "val_relies": 1079,
+ "val_autres": 4465,
+ "keep": 0.003,
+ "pos_weight": 1.0
+}

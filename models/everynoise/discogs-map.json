@@ -1,0 +1,974 @@
+{
+ "hip hop": [
+  "Electronic---Hip Hop"
+ ],
+ "reggaeton": [
+  "Latin---Reggaeton"
+ ],
+ "dance pop": [
+  "Electronic---Dance-pop"
+ ],
+ "pop rap": [
+  "Hip Hop---Pop Rap"
+ ],
+ "classic rock": [
+  "Rock---Classic Rock"
+ ],
+ "trap": [
+  "Hip Hop---Trap"
+ ],
+ "k-pop": [
+  "Pop---K-pop"
+ ],
+ "norteno": [
+  "Latin---Norteño"
+ ],
+ "soft rock": [
+  "Rock---Soft Rock"
+ ],
+ "hard rock": [
+  "Rock---Hard Rock"
+ ],
+ "alternative rock": [
+  "Rock---Alternative Rock"
+ ],
+ "nu metal": [
+  "Rock---Nu Metal"
+ ],
+ "country": [
+  "Folk, World, & Country---Country"
+ ],
+ "j-pop": [
+  "Pop---J-pop"
+ ],
+ "ranchera": [
+  "Latin---Ranchera"
+ ],
+ "soul": [
+  "Funk / Soul---Soul"
+ ],
+ "electro house": [
+  "Electronic---Electro House"
+ ],
+ "pop punk": [
+  "Rock---Pop Punk"
+ ],
+ "pop rock": [
+  "Rock---Pop Rock"
+ ],
+ "new wave": [
+  "Electronic---New Wave",
+  "Rock---New Wave"
+ ],
+ "indie pop": [
+  "Pop---Indie Pop"
+ ],
+ "indie rock": [
+  "Rock---Indie Rock"
+ ],
+ "house": [
+  "Electronic---House"
+ ],
+ "folk rock": [
+  "Rock---Folk Rock"
+ ],
+ "neo soul": [
+  "Funk / Soul---Neo Soul"
+ ],
+ "cloud rap": [
+  "Hip Hop---Cloud Rap"
+ ],
+ "punk": [
+  "Rock---Punk"
+ ],
+ "psychedelic rock": [
+  "Rock---Psychedelic Rock"
+ ],
+ "country rock": [
+  "Rock---Country Rock"
+ ],
+ "synthpop": [
+  "Electronic---Synth-pop"
+ ],
+ "garage rock": [
+  "Rock---Garage Rock"
+ ],
+ "classical": [
+  "Classical---Classical"
+ ],
+ "europop": [
+  "Pop---Europop"
+ ],
+ "progressive house": [
+  "Electronic---Progressive House"
+ ],
+ "art rock": [
+  "Rock---Art Rock"
+ ],
+ "mpb": [
+  "Latin---MPB"
+ ],
+ "tropical house": [
+  "Electronic---Tropical House"
+ ],
+ "folk": [
+  "Folk, World, & Country---Folk"
+ ],
+ "disco": [
+  "Electronic---Disco",
+  "Funk / Soul---Disco"
+ ],
+ "metalcore": [
+  "Rock---Metalcore"
+ ],
+ "forro": [
+  "Latin---Forró"
+ ],
+ "contemporary r&b": [
+  "Funk / Soul---Contemporary R&B"
+ ],
+ "soundtrack": [
+  "Stage & Screen---Soundtrack"
+ ],
+ "funk metal": [
+  "Rock---Funk Metal"
+ ],
+ "grunge": [
+  "Rock---Grunge"
+ ],
+ "salsa": [
+  "Latin---Salsa"
+ ],
+ "mariachi": [
+  "Latin---Mariachi"
+ ],
+ "blues rock": [
+  "Rock---Blues Rock"
+ ],
+ "lounge": [
+  "Rock---Lounge"
+ ],
+ "rock-and-roll": [
+  "Rock---Rock & Roll"
+ ],
+ "funk": [
+  "Funk / Soul---Funk"
+ ],
+ "dream pop": [
+  "Rock---Dream Pop"
+ ],
+ "easy listening": [
+  "Jazz---Easy Listening"
+ ],
+ "bolero": [
+  "Latin---Bolero"
+ ],
+ "g funk": [
+  "Hip Hop---G-Funk"
+ ],
+ "eurodance": [
+  "Electronic---Eurodance"
+ ],
+ "hardcore hip hop": [
+  "Hip Hop---Hardcore Hip-Hop"
+ ],
+ "emo": [
+  "Rock---Emo"
+ ],
+ "chanson": [
+  "Pop---Chanson"
+ ],
+ "dancehall": [
+  "Reggae---Dancehall"
+ ],
+ "shoegaze": [
+  "Rock---Shoegaze"
+ ],
+ "britpop": [
+  "Rock---Brit Pop"
+ ],
+ "trance": [
+  "Electronic---Trance"
+ ],
+ "downtempo": [
+  "Electronic---Downtempo"
+ ],
+ "southern rock": [
+  "Rock---Southern Rock"
+ ],
+ "rockabilly": [
+  "Rock---Rockabilly"
+ ],
+ "symphonic rock": [
+  "Rock---Prog Rock"
+ ],
+ "reggae": [
+  "Reggae---Reggae"
+ ],
+ "trip hop": [
+  "Electronic---Trip Hop",
+  "Hip Hop---Trip Hop"
+ ],
+ "tejano": [
+  "Latin---Tejano"
+ ],
+ "power metal": [
+  "Rock---Power Metal"
+ ],
+ "bossa nova": [
+  "Jazz---Bossa Nova",
+  "Latin---Bossanova"
+ ],
+ "roots reggae": [
+  "Reggae---Roots Reggae"
+ ],
+ "samba": [
+  "Latin---Samba"
+ ],
+ "tech house": [
+  "Electronic---Tech House"
+ ],
+ "neo-classical": [
+  "Classical---Neo-Classical"
+ ],
+ "grime": [
+  "Electronic---Grime",
+  "Hip Hop---Grime"
+ ],
+ "speed metal": [
+  "Rock---Speed Metal"
+ ],
+ "vallenato": [
+  "Latin---Vallenato"
+ ],
+ "new jack swing": [
+  "Hip Hop---RnB/Swing",
+  "Funk / Soul---Swingbeat"
+ ],
+ "swing": [
+  "Jazz---Swing"
+ ],
+ "deep house": [
+  "Electronic---Deep House"
+ ],
+ "industrial": [
+  "Electronic---Industrial",
+  "Rock---Industrial"
+ ],
+ "baroque": [
+  "Classical---Baroque"
+ ],
+ "electric blues": [
+  "Blues---Modern Electric Blues"
+ ],
+ "power pop": [
+  "Rock---Power Pop"
+ ],
+ "schlager": [
+  "Pop---Schlager"
+ ],
+ "post-punk": [
+  "Rock---Post-Punk"
+ ],
+ "crunk": [
+  "Hip Hop---Crunk"
+ ],
+ "electro": [
+  "Electronic---Electro",
+  "Hip Hop---Electro"
+ ],
+ "stoner rock": [
+  "Rock---Stoner Rock"
+ ],
+ "progressive metal": [
+  "Rock---Progressive Metal"
+ ],
+ "ska": [
+  "Reggae---Ska",
+  "Rock---Ska"
+ ],
+ "hip house": [
+  "Electronic---Hip-House"
+ ],
+ "rumba": [
+  "Latin---Rumba"
+ ],
+ "smooth jazz": [
+  "Jazz---Smooth Jazz"
+ ],
+ "chillwave": [
+  "Electronic---Chillwave"
+ ],
+ "cumbia": [
+  "Latin---Cumbia"
+ ],
+ "jazz funk": [
+  "Jazz---Jazz-Funk"
+ ],
+ "laiko": [
+  "Folk, World, & Country---Laïkó"
+ ],
+ "acid rock": [
+  "Rock---Acid Rock"
+ ],
+ "post-hardcore": [
+  "Rock---Post-Hardcore"
+ ],
+ "death metal": [
+  "Rock---Death Metal"
+ ],
+ "gothic metal": [
+  "Rock---Gothic Metal"
+ ],
+ "italo dance": [
+  "Electronic---Italodance"
+ ],
+ "minimal techno": [
+  "Electronic---Minimal"
+ ],
+ "nu disco": [
+  "Electronic---Nu-Disco"
+ ],
+ "hi-nrg": [
+  "Electronic---Hi NRG"
+ ],
+ "dubstep": [
+  "Electronic---Dubstep"
+ ],
+ "gospel": [
+  "Folk, World, & Country---Gospel",
+  "Funk / Soul---Gospel"
+ ],
+ "deathcore": [
+  "Rock---Deathcore"
+ ],
+ "doo-wop": [
+  "Rock---Doo Wop"
+ ],
+ "big beat": [
+  "Electronic---Big Beat"
+ ],
+ "cool jazz": [
+  "Jazz---Cool Jazz"
+ ],
+ "melodic death metal": [
+  "Rock---Melodic Death Metal"
+ ],
+ "soul jazz": [
+  "Jazz---Soul-Jazz"
+ ],
+ "new age": [
+  "Electronic---New Age"
+ ],
+ "p funk": [
+  "Funk / Soul---P.Funk"
+ ],
+ "nueva cancion": [
+  "Latin---Nueva Cancion"
+ ],
+ "progressive trance": [
+  "Electronic---Progressive Trance"
+ ],
+ "ambient": [
+  "Electronic---Ambient"
+ ],
+ "lo-fi": [
+  "Rock---Lo-Fi"
+ ],
+ "celtic": [
+  "Folk, World, & Country---Celtic"
+ ],
+ "boom bap": [
+  "Hip Hop---Boom Bap"
+ ],
+ "synthwave": [
+  "Electronic---Synthwave"
+ ],
+ "ye ye": [
+  "Rock---Yé-Yé"
+ ],
+ "hard bop": [
+  "Jazz---Hard Bop"
+ ],
+ "bassline": [
+  "Electronic---Bassline"
+ ],
+ "italo disco": [
+  "Electronic---Italo-Disco"
+ ],
+ "latin jazz": [
+  "Jazz---Latin Jazz"
+ ],
+ "black metal": [
+  "Rock---Black Metal"
+ ],
+ "merengue": [
+  "Latin---Merengue"
+ ],
+ "hands up": [
+  "Electronic---Hands Up"
+ ],
+ "flamenco": [
+  "Folk, World, & Country---Flamenco"
+ ],
+ "breakbeat": [
+  "Electronic---Breakbeat"
+ ],
+ "lovers rock": [
+  "Reggae---Lovers Rock"
+ ],
+ "canzone napoletana": [
+  "Folk, World, & Country---Canzone Napoletana"
+ ],
+ "happy hardcore": [
+  "Electronic---Happy Hardcore"
+ ],
+ "rai": [
+  "Folk, World, & Country---Raï"
+ ],
+ "kayokyoku": [
+  "Pop---Kayōkyoku"
+ ],
+ "dixieland": [
+  "Jazz---Dixieland"
+ ],
+ "sludge metal": [
+  "Rock---Sludge Metal"
+ ],
+ "freestyle": [
+  "Electronic---Freestyle"
+ ],
+ "drone": [
+  "Electronic---Drone"
+ ],
+ "viking metal": [
+  "Rock---Viking Metal"
+ ],
+ "experimental": [
+  "Electronic---Experimental",
+  "Rock---Experimental"
+ ],
+ "post-rock": [
+  "Rock---Post Rock"
+ ],
+ "vaporwave": [
+  "Electronic---Vaporwave"
+ ],
+ "new beat": [
+  "Electronic---New Beat"
+ ],
+ "bluegrass": [
+  "Folk, World, & Country---Bluegrass"
+ ],
+ "dub": [
+  "Electronic---Dub",
+  "Reggae---Dub"
+ ],
+ "piano blues": [
+  "Blues---Piano Blues"
+ ],
+ "indian classical": [
+  "Folk, World, & Country---Indian Classical"
+ ],
+ "folk metal": [
+  "Rock---Folk Metal"
+ ],
+ "technical death metal": [
+  "Rock---Technical Death Metal"
+ ],
+ "contemporary jazz": [
+  "Jazz---Contemporary Jazz"
+ ],
+ "rhythm and blues": [
+  "Blues---Rhythm & Blues",
+  "Funk / Soul---Rhythm & Blues"
+ ],
+ "rocksteady": [
+  "Reggae---Rocksteady"
+ ],
+ "soca": [
+  "Reggae---Soca"
+ ],
+ "chiptune": [
+  "Electronic---Chiptune"
+ ],
+ "afrobeat": [
+  "Funk / Soul---Afrobeat",
+  "Jazz---Afrobeat"
+ ],
+ "comedy": [
+  "Non-Music---Comedy"
+ ],
+ "theme": [
+  "Stage & Screen---Theme"
+ ],
+ "texas blues": [
+  "Blues---Texas Blues"
+ ],
+ "chicago blues": [
+  "Blues---Chicago Blues"
+ ],
+ "parody": [
+  "Pop---Parody",
+  "Rock---Parody"
+ ],
+ "big band": [
+  "Jazz---Big Band"
+ ],
+ "uk garage": [
+  "Electronic---UK Garage"
+ ],
+ "guaracha": [
+  "Latin---Guaracha"
+ ],
+ "dark wave": [
+  "Electronic---Darkwave"
+ ],
+ "fado": [
+  "Folk, World, & Country---Fado"
+ ],
+ "volksmusik": [
+  "Folk, World, & Country---Volksmusik"
+ ],
+ "mambo": [
+  "Latin---Mambo"
+ ],
+ "miami bass": [
+  "Hip Hop---Miami Bass"
+ ],
+ "jungle": [
+  "Electronic---Jungle"
+ ],
+ "doom metal": [
+  "Rock---Doom Metal"
+ ],
+ "city pop": [
+  "Pop---City Pop"
+ ],
+ "post-metal": [
+  "Rock---Post-Metal"
+ ],
+ "novelty": [
+  "Pop---Novelty"
+ ],
+ "tribal house": [
+  "Electronic---Tribal"
+ ],
+ "glitch": [
+  "Electronic---Glitch"
+ ],
+ "zouk": [
+  "Folk, World, & Country---Zouk"
+ ],
+ "louisiana blues": [
+  "Blues---Louisiana Blues"
+ ],
+ "eurobeat": [
+  "Electronic---Eurobeat"
+ ],
+ "melodic hardcore": [
+  "Rock---Melodic Hardcore"
+ ],
+ "pub rock": [
+  "Rock---Pub Rock"
+ ],
+ "gabber": [
+  "Electronic---Gabber"
+ ],
+ "hardcore": [
+  "Electronic---Hardcore",
+  "Rock---Hardcore"
+ ],
+ "psychobilly": [
+  "Rock---Psychobilly"
+ ],
+ "country blues": [
+  "Blues---Country Blues"
+ ],
+ "tango": [
+  "Latin---Tango"
+ ],
+ "math rock": [
+  "Rock---Math Rock"
+ ],
+ "electroclash": [
+  "Electronic---Electroclash"
+ ],
+ "ebm": [
+  "Electronic---EBM"
+ ],
+ "disco polo": [
+  "Electronic---Disco Polo"
+ ],
+ "no wave": [
+  "Rock---No Wave"
+ ],
+ "honky tonk": [
+  "Folk, World, & Country---Honky Tonk"
+ ],
+ "gypsy jazz": [
+  "Jazz---Gypsy Jazz"
+ ],
+ "delta blues": [
+  "Blues---Delta Blues"
+ ],
+ "techno": [
+  "Electronic---Techno"
+ ],
+ "free jazz": [
+  "Jazz---Free Jazz"
+ ],
+ "acid house": [
+  "Electronic---Acid House"
+ ],
+ "atmospheric black metal": [
+  "Rock---Atmospheric Black Metal"
+ ],
+ "harmonica blues": [
+  "Blues---Harmonica Blues"
+ ],
+ "abstract": [
+  "Electronic---Abstract"
+ ],
+ "horrorcore": [
+  "Hip Hop---Horrorcore"
+ ],
+ "grindcore": [
+  "Rock---Grindcore"
+ ],
+ "jazz rock": [
+  "Jazz---Jazz-Rock"
+ ],
+ "boogaloo": [
+  "Latin---Boogaloo"
+ ],
+ "soukous": [
+  "Folk, World, & Country---Soukous"
+ ],
+ "turntablism": [
+  "Hip Hop---Cut-up/DJ"
+ ],
+ "jumpstyle": [
+  "Electronic---Jumpstyle"
+ ],
+ "speed garage": [
+  "Electronic---Speed Garage"
+ ],
+ "bounce": [
+  "Hip Hop---Bounce"
+ ],
+ "brass band": [
+  "Brass & Military---Brass Band"
+ ],
+ "opera": [
+  "Classical---Opera"
+ ],
+ "acid jazz": [
+  "Electronic---Acid Jazz"
+ ],
+ "tech trance": [
+  "Electronic---Tech Trance"
+ ],
+ "jump blues": [
+  "Blues---Jump Blues"
+ ],
+ "calypso": [
+  "Reggae---Calypso"
+ ],
+ "renaissance": [
+  "Classical---Renaissance"
+ ],
+ "porro": [
+  "Latin---Porro"
+ ],
+ "oi": [
+  "Rock---Oi"
+ ],
+ "dungeon synth": [
+  "Electronic---Dungeon Synth"
+ ],
+ "goregrind": [
+  "Rock---Goregrind"
+ ],
+ "avant-garde jazz": [
+  "Jazz---Avant-garde Jazz"
+ ],
+ "avant-garde": [
+  "Rock---Avantgarde"
+ ],
+ "space rock": [
+  "Rock---Space Rock"
+ ],
+ "medieval": [
+  "Classical---Medieval"
+ ],
+ "hard techno": [
+  "Electronic---Hard Techno"
+ ],
+ "depressive black metal": [
+  "Rock---Depressive Black Metal"
+ ],
+ "choral": [
+  "Classical---Choral"
+ ],
+ "hard trance": [
+  "Electronic---Hard Trance"
+ ],
+ "garage house": [
+  "Electronic---Garage House"
+ ],
+ "krautrock": [
+  "Rock---Krautrock"
+ ],
+ "baiao": [
+  "Latin---Baião"
+ ],
+ "deep techno": [
+  "Electronic---Deep Techno"
+ ],
+ "bass music": [
+  "Hip Hop---Bass Music"
+ ],
+ "breakcore": [
+  "Electronic---Breakcore"
+ ],
+ "deathrock": [
+  "Rock---Deathrock"
+ ],
+ "charanga": [
+  "Latin---Charanga"
+ ],
+ "dub techno": [
+  "Electronic---Dub Techno"
+ ],
+ "hardstyle": [
+  "Electronic---Hardstyle"
+ ],
+ "powerviolence": [
+  "Rock---Power Violence"
+ ],
+ "schranz": [
+  "Electronic---Schranz"
+ ],
+ "beatdown": [
+  "Electronic---Beatdown"
+ ],
+ "neofolk": [
+  "Electronic---Neofolk",
+  "Rock---Neofolk"
+ ],
+ "italo house": [
+  "Electronic---Italo House"
+ ],
+ "hard house": [
+  "Electronic---Hard House"
+ ],
+ "berlin school": [
+  "Electronic---Berlin-School"
+ ],
+ "music hall": [
+  "Pop---Music Hall"
+ ],
+ "pornogrind": [
+  "Rock---Pornogrind"
+ ],
+ "makina": [
+  "Electronic---Makina"
+ ],
+ "light music": [
+  "Pop---Light Music"
+ ],
+ "highlife": [
+  "Folk, World, & Country---Highlife"
+ ],
+ "broken beat": [
+  "Electronic---Broken Beat"
+ ],
+ "sega": [
+  "Folk, World, & Country---Séga"
+ ],
+ "boogie-woogie": [
+  "Blues---Boogie Woogie"
+ ],
+ "progressive breaks": [
+  "Electronic---Progressive Breaks"
+ ],
+ "ragtime": [
+  "Jazz---Ragtime"
+ ],
+ "boogie": [
+  "Funk / Soul---Boogie"
+ ],
+ "speedcore": [
+  "Electronic---Speedcore"
+ ],
+ "dark ambient": [
+  "Electronic---Dark Ambient"
+ ],
+ "noisecore": [
+  "Rock---Noisecore"
+ ],
+ "breaks": [
+  "Electronic---Breaks"
+ ],
+ "britcore": [
+  "Hip Hop---Britcore"
+ ],
+ "polka": [
+  "Folk, World, & Country---Polka"
+ ],
+ "cajun": [
+  "Folk, World, & Country---Cajun"
+ ],
+ "goa trance": [
+  "Electronic---Goa Trance"
+ ],
+ "free improvisation": [
+  "Jazz---Free Improvisation"
+ ],
+ "noise": [
+  "Electronic---Noise",
+  "Rock---Noise"
+ ],
+ "power electronics": [
+  "Electronic---Power Electronics"
+ ],
+ "illbient": [
+  "Electronic---Illbient"
+ ],
+ "coldwave": [
+  "Rock---Coldwave"
+ ],
+ "poetry": [
+  "Non-Music---Poetry"
+ ],
+ "musique concrete": [
+  "Electronic---Musique Concrète"
+ ],
+ "field recording": [
+  "Non-Music---Field Recording"
+ ],
+ "sound collage": [
+  "Electronic---Sound Collage"
+ ],
+ "spoken word": [
+  "Non-Music---Spoken Word"
+ ],
+ "drum and bass": [
+  "Electronic---Drum n Bass"
+ ],
+ "psychedelic trance": [
+  "Electronic---Psy-Trance"
+ ],
+ "intelligent dance music": [
+  "Electronic---IDM"
+ ],
+ "thrash metal": [
+  "Rock---Thrash"
+ ],
+ "progressive rock": [
+  "Rock---Prog Rock"
+ ],
+ "gothic rock": [
+  "Rock---Goth Rock"
+ ],
+ "glam rock": [
+  "Rock---Glam"
+ ],
+ "surf music": [
+  "Rock---Surf"
+ ],
+ "bebop": [
+  "Jazz---Bop"
+ ],
+ "jazz fusion": [
+  "Jazz---Fusion"
+ ],
+ "gangster rap": [
+  "Hip Hop---Gangsta"
+ ],
+ "conscious hip hop": [
+  "Hip Hop---Conscious"
+ ],
+ "jazz rap": [
+  "Hip Hop---Jazzy Hip-Hop"
+ ],
+ "chopped and screwed": [
+  "Hip Hop---Screw"
+ ],
+ "funeral doom": [
+  "Rock---Funeral Doom Metal"
+ ],
+ "crust punk": [
+  "Rock---Crust"
+ ],
+ "filmi": [
+  "Pop---Bollywood"
+ ],
+ "contemporary classical": [
+  "Classical---Contemporary"
+ ],
+ "impressionism": [
+  "Classical---Impressionist"
+ ],
+ "late romantic era": [
+  "Classical---Romantic"
+ ],
+ "early romantic era": [
+  "Classical---Romantic"
+ ],
+ "show tunes": [
+  "Stage & Screen---Musical"
+ ],
+ "orchestral soundtrack": [
+  "Stage & Screen---Score"
+ ],
+ "marching band": [
+  "Brass & Military---Marches"
+ ],
+ "military band": [
+  "Brass & Military---Military"
+ ],
+ "nu jazz": [
+  "Electronic---Future Jazz"
+ ],
+ "hindustani classical": [
+  "Folk, World, & Country---Hindustani"
+ ],
+ "nordic folk": [
+  "Folk, World, & Country---Nordic"
+ ],
+ "space age pop": [
+  "Jazz---Space-Age"
+ ],
+ "cha-cha-cha": [
+  "Latin---Cha-Cha"
+ ],
+ "kompa": [
+  "Latin---Compas"
+ ],
+ "son cubano": [
+  "Latin---Son"
+ ],
+ "bubblegum pop": [
+  "Pop---Bubblegum"
+ ],
+ "merseybeat": [
+  "Rock---Beat"
+ ],
+ "ethereal wave": [
+  "Rock---Ethereal"
+ ],
+ "nwobhm": [
+  "Rock---Heavy Metal"
+ ],
+ "footwork": [
+  "Electronic---Juke"
+ ],
+ "instrumental hip hop": [
+  "Hip Hop---Instrumental"
+ ],
+ "acousmatic": [
+  "Electronic---Musique Concrète"
+ ]
+}

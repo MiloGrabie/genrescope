@@ -12,6 +12,7 @@
 //   node scripts/everynoise/embed.mjs [--per-genre 10] [--max 1000] [--shard 0/4]
 // --per-genre : seulement les N premiers extraits de chaque genre (les suivants pourront être ajoutés plus tard).
 // --shard i/n : ne traite que la part i des n parts ; lancer n processus (un par cœur) va n fois plus vite.
+// --genres fichier.json : seulement ces genres (liste de noms, ou objet dont les clés sont les noms).
 import { readFile, appendFile } from 'fs/promises';
 import { join } from 'path';
 import * as ort from 'onnxruntime-web';
@@ -82,7 +83,12 @@ export function patches(x) {
 }
 
 async function main() {
-  const catalog = await readJsonl(join(DATA, 'catalog.jsonl'));
+  let catalog = await readJsonl(join(DATA, 'catalog.jsonl'));
+  if (arg('genres')) {
+    const only = JSON.parse(await readFile(arg('genres'), 'utf8'));
+    const names = new Set(Array.isArray(only) ? only : Object.keys(only));
+    catalog = catalog.filter((g) => names.has(g.genre));
+  }
   if (!catalog.length) throw new Error('Catalogue vide : lancez d\'abord node scripts/everynoise/fetch.mjs');
   const outFile = join(DATA, 'embeddings.jsonl');
   const failFile = join(DATA, 'failed.jsonl');
