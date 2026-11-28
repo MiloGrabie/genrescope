@@ -16,11 +16,11 @@
 
 /* Mode nuit : uniquement si l'utilisateur l'active avec le bouton (clair par défaut) */
 :root[data-theme="dark"] {
-  --bg: #16151c;
+  --bg: #2b2a36;
   --text: #f5efe2;
-  --line: #f5efe2;
-  --paper: #24232d;
-  --track: #16151c;
+  --line: #0a0910;    /* bordures et ombres sombres, plus de contour blanc */
+  --paper: #3a3947;
+  --track: #2b2a36;
   --yellow: #f5c518;
   --pink: #ff5c93;
   --cyan: #2fd3f5;
@@ -77,6 +77,18 @@ header h1 span {
   margin-left: 4px;
   transform: rotate(-3deg);
   box-shadow: var(--shadow-sm);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.beta {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font: 700 0.65rem/1.2 "Space Grotesk", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--cyan);
+  color: var(--on-color);
+  border: 2px solid var(--line);
+  transform: rotate(3deg);
 }
 .actions { display: flex; gap: 10px; flex-shrink: 0; }
 .icon-btn {
@@ -176,6 +188,28 @@ header h1 span {
 .stack:focus-visible .card[data-depth="0"] { outline: 3px dashed var(--line); outline-offset: 5px; }
 @media (prefers-reduced-motion: reduce) { .stack > .card { transition: none; } }
 
+/* Découverte du geste : la carte du dessus glisse un peu à gauche et revient,
+   et une indication sous la pile, jusqu'au 1er changement de carte. */
+.stack > .card.nudge[data-depth="0"] { animation: nudge 1.4s cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes nudge {
+  0%   { transform: none; }
+  28%  { transform: translateX(-56px) rotate(-6deg); }
+  48%  { transform: translateX(6px) rotate(0.6deg); }
+  62%  { transform: translateX(-22px) rotate(-2.4deg); }
+  80%  { transform: translateX(2px); }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .stack > .card.nudge { animation: none; } }
+.swipe-hint {
+  margin: 10px 0 0; /* au-delà des cartes d'historique qui dépassent */
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.75;
+}
+.swipe-hint[hidden] { display: none; }
+.swipe-hint:not([hidden]) + .ranking { margin-top: 0; }
+
 .card-top { display: flex; align-items: flex-start; gap: 8px; }
 .card-top .family { margin-right: auto; }
 .del {
@@ -248,7 +282,7 @@ header h1 span {
   position: relative;
   z-index: 1; /* au-dessus des cartes du fond de la pile */
   list-style: none;
-  margin: 0;
+  margin: 14px 0 0; /* écart avec la carte du haut et les cartes d'historique qui dépassent */
   padding: 0;
   flex: 0 1 auto;
   min-height: 0;
