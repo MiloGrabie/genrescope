@@ -186,6 +186,35 @@ function resetResults() {
   $('about').hidden = true; // la description laisse la place aux résultats
 }
 
+/**
+ * Ouvre le micro, de préférence celui du téléphone. Si une entrée Bluetooth (casque, AirPods…) est
+ * choisie par défaut, le téléphone passe en « mode appel » : le casque bascule en profil mains-libres,
+ * le son se dégrade, le volume change, la musique peut se couper. On force donc le micro intégré
+ * quand il existe : le casque reste en lecture seule.
+ */
+const MIC_CONSTRAINTS = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+const BLUETOOTH_LABEL = /bluetooth|airpods|buds|headset|headphone|hands-?free|casque|[ée]couteur|\bbt\b/i;
+const BUILTIN_LABEL = /built-?in|internal|int[ée]gr|iphone|ipad|macbook|phone|speaker|earpiece|t[ée]l[ée]phone|haut-parleur/i;
+
+async function openMic() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS });
+  try {
+    const current = stream.getAudioTracks()[0];
+    if (!BLUETOOTH_LABEL.test(current.label)) return stream;
+    // Les libellés ne sont disponibles qu'après l'autorisation du micro, d'où cette 2e étape
+    const inputs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+    const builtin = inputs.find((d) => BUILTIN_LABEL.test(d.label) && !BLUETOOTH_LABEL.test(d.label));
+    if (!builtin) return stream;
+    const better = await navigator.mediaDevices.getUserMedia({
+      audio: { ...MIC_CONSTRAINTS, deviceId: { exact: builtin.deviceId } },
+    });
+    stream.getTracks().forEach((t) => t.stop());
+    return better;
+  } catch {
+    return stream; // au pire on garde l'entrée par défaut
+  }
+}
+
 async function start() {
   els.listen.disabled = true;
   generation++;
@@ -194,9 +223,7 @@ async function start() {
   resetResults();
   session = { start: Date.now(), entry: null, lastSave: 0 };
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
+    const stream = await openMic();
     const ctx = new AudioContext();
     await ctx.audioWorklet.addModule('./capture-worklet.js');
     const source = ctx.createMediaStreamSource(stream);
