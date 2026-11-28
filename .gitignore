@@ -4,3 +4,4 @@ public/models/
 bench/models/
 bench/node_modules/
 data/
+__pycache__/
