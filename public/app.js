@@ -2,7 +2,6 @@
 import { DEFAULT_MODEL } from './catalog.js';
 import { createStack, showTags } from './history.js';
 import { consent, setConsent, share, flush, encodeEmbedding } from './feedback.js';
-import { loadHead, headReady, rankGenres, decodeEmbedding, HEAD_URLS } from './everynoise.js';
 
 const TOP_N = 5;
 const MIN_CONFIDENCE = 0.08; // en dessous : « incertain »
@@ -37,14 +36,12 @@ let windowSeconds = 2; // durée d'audio par analyse, donnée par le worker une 
 let liveTop = [];      // classement en direct [{ style, genre, score }]
 let session = null;    // écoute en cours : { start, entry, lastSave }
 let liveEntry = null;  // analyse montrée par la carte en direct (reste après « Arrêter »)
-let view = (() => { try { return localStorage.getItem('ranking-view') === 'everynoise' ? 'everynoise' : 'discogs'; } catch { return 'discogs'; } })();
-let shownEntry = null; // analyse de la carte du dessus (null : écoute en direct)
 
 // Pile de cartes : direct + analyses enregistrées. Le classement suit la carte du dessus.
 const stack = createStack({
   root: $('stack'),
   liveCard: $('liveCard'),
-  onShow: (entry) => showRanking(entry),
+  onShow: (entry) => renderRanking(entry ? entry.top : liveTop),
   onDelete: (restore) => toast('Analyse supprimée', restore),
   onFix: (entry) => openFix(entry),
 });
@@ -133,7 +130,7 @@ function render(activations, embedding, rms, ms) {
     : 'Analyse en direct';
 
   liveTop = top.map(([v, i]) => ({ style: labels[i].style, genre: labels[i].genre, score: Math.round(v * 1000) / 1000 }));
-  if (stack.isLive()) showRanking(null);
+  if (stack.isLive()) renderRanking(liveTop);
   record(bestScore >= MIN_CONFIDENCE);
 }
 
@@ -157,44 +154,7 @@ function record(confident) {
   if (now - session.lastSave > SAVE_EVERY_MS) { session.lastSave = now; stack.save(); }
 }
 
-// --- Classement : styles Discogs (sortie du modèle) ou genres Every Noise (tête sur l'empreinte) ---
-
-function rankingNote(text) {
-  return Object.assign(document.createElement('li'), { className: 'note', textContent: text });
-}
-
-/** Classement de la carte du dessus, selon la vue choisie. */
-function showRanking(entry) {
-  shownEntry = entry;
-  if (view === 'discogs') return renderRanking(entry ? entry.top : liveTop);
-  if (!entry && !liveTop.length) return els.ranking.replaceChildren(); // pas encore de résultat
-  if (!headReady()) {
-    els.ranking.replaceChildren(rankingNote('Chargement des genres Every Noise…'));
-    loadHead().then(() => {
-      showRanking(shownEntry);
-      // Gardés pour le hors-ligne dès la 1re fois (le service worker ne contrôle peut-être pas encore la page)
-      navigator.serviceWorker?.ready.then((reg) => reg.active?.postMessage({
-        type: 'cache-assets', urls: HEAD_URLS.map((u) => new URL(u, location.href).href) }));
-    }, (err) => { if (view === 'everynoise') els.ranking.replaceChildren(rankingNote(`Erreur : ${err.message}`)); });
-    return;
-  }
-  const vec = entry ? decodeEmbedding(entry.embedding)
-    : embSums && totalWeight > 1e-6 ? Float32Array.from(embSums, (v) => v / totalWeight) : null;
-  if (!vec) return els.ranking.replaceChildren(rankingNote('Pas d\'empreinte du son pour cette analyse'));
-  renderRanking(rankGenres(vec, TOP_N));
-}
-
-function setView(v) {
-  view = v;
-  try { localStorage.setItem('ranking-view', v); } catch { /* stockage indisponible */ }
-  for (const b of document.querySelectorAll('#viewSwitch button')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
-  showRanking(shownEntry);
-}
-for (const b of document.querySelectorAll('#viewSwitch button')) b.addEventListener('click', () => setView(b.dataset.view));
-setView(view);
-
-// Discogs : activations indépendantes (sigmoïdes), % = confiance du modèle.
-// Every Noise : probabilités (softmax sur 6 288 genres). Barre relative au 1er.
+// Activations indépendantes (sigmoïdes) : % = confiance du modèle, barre relative au 1er.
 function renderRanking(top) {
   const bestScore = top[0]?.score || 1;
   els.ranking.replaceChildren(...top.map(({ style, genre, score }) => {
@@ -203,8 +163,7 @@ function renderRanking(top) {
     const width = Math.round((score / bestScore) * 100);
     li.innerHTML = `<span class="pct">${pct} %</span><div class="bar"><div style="width:${width}%"></div></div>`;
     const name = Object.assign(document.createElement('span'), { className: 'name' });
-    name.append(style);
-    if (genre) name.append(Object.assign(document.createElement('small'), { textContent: genre }));
+    name.append(style, Object.assign(document.createElement('small'), { textContent: genre }));
     li.prepend(name);
     return li;
   }));

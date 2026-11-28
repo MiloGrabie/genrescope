@@ -56,12 +56,6 @@ const labels = meta.classes.map((c) => {
 });
 await writeFile(join(models, 'labels.json'), JSON.stringify(labels));
 
-// Genres Every Noise : tête entraînée par scripts/everynoise/train.py, versionnée dans models/everynoise/
-for (const f of ['everynoise-head.json', 'everynoise-head.bin']) {
-  await copyFile(join(root, 'models', 'everynoise', f), join(models, f));
-}
-console.log('copié la tête Every Noise');
-
 // Modèles de test (à activer via DEFAULT_MODEL dans public/catalog.js), seulement avec « npm run setup -- --maest ».
 // Non bloquant : en cas d'échec, l'appli fonctionne avec le modèle par défaut.
 if (process.argv.includes('--maest')) {
