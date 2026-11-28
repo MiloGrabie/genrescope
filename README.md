@@ -50,6 +50,27 @@ garde la dernière. Ces empreintes suffisent pour entraîner une nouvelle tête 
 
 Tant que `SUPABASE_URL` est vide, les corrections attendent sur l'appareil (200 au plus) et partent ensuite.
 
+## Données Every Noise at Once
+
+Pour entraîner une tête « genres Every Noise » (~6 000 genres Spotify) sur le corps Discogs-EffNet existant,
+à lancer sur ta machine (le site doit être joignable) :
+
+```powershell
+npm install && npm run setup                  # modèle Discogs-EffNet nécessaire
+node scripts/everynoise/fetch.mjs --per-genre 40   # catalogue : genres → extraits (p.scdn.co), ~1 page/s
+node scripts/everynoise/embed.mjs             # télécharge chaque extrait, calcule son empreinte, jette l'audio
+python scripts/everynoise/train.py            # tête linéaire 1280 → genres (numpy)
+```
+
+- Les trois étapes reprennent là où elles se sont arrêtées ; tout va dans `data/everynoise/` (non versionné).
+  Pour un essai : `fetch.mjs --limit 50` (50 premiers genres) ou `--only "deep house,techno"`.
+- `embed.mjs` traite chaque extrait de 30 s comme l'appli traite le micro (fenêtres de 2 s, niveau normalisé)
+  et stocke la moyenne des 1280 valeurs, au même format que les corrections. **Aucun audio n'est conservé.**
+- Sortie : `data/everynoise/head/everynoise-head.bin` (poids int8) et `.json` (genres, échelles, biais, scores de validation).
+- Les extraits viennent de Spotify et Every Noise n'est plus mis à jour depuis fin 2023 : une partie des liens
+  peut être morte (notée dans `failed.jsonl`). Les conditions de Spotify n'autorisent pas l'usage de ses contenus
+  pour entraîner des modèles : à réserver à l'expérimentation non commerciale, comme le modèle lui-même.
+
 ## Licences
 
 - Modèle **Discogs-EffNet** (MTG-UPF) : **CC BY-NC-SA 4.0**, usage non commercial uniquement. Il faudra le remplacer pour un usage commercial.
