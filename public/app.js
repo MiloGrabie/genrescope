@@ -454,7 +454,7 @@ function applyTheme() {
   const theme = currentTheme();
   els.theme.setAttribute('aria-label', theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode nuit');
   els.theme.textContent = theme === 'dark' ? '☀' : '☾';
-  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#16151c' : '#fff4e0';
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#2b2a36' : '#fff4e0';
 }
 els.theme.addEventListener('click', () => {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';

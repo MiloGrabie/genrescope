@@ -16,11 +16,11 @@
 
 /* Mode nuit : uniquement si l'utilisateur l'active avec le bouton (clair par défaut) */
 :root[data-theme="dark"] {
-  --bg: #16151c;
+  --bg: #2b2a36;
   --text: #f5efe2;
-  --line: #f5efe2;
-  --paper: #24232d;
-  --track: #16151c;
+  --line: #0a0910;    /* bordures et ombres sombres, plus de contour blanc */
+  --paper: #3a3947;
+  --track: #2b2a36;
   --yellow: #f5c518;
   --pink: #ff5c93;
   --cyan: #2fd3f5;
