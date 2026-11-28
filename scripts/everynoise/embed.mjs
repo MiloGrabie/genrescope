@@ -9,7 +9,9 @@
 // les corrections : valeur = octet signé × scale ; n = nombre de fenêtres moyennées).
 // Les échecs (extrait retiré, 404…) vont dans failed.jsonl et ne sont pas retentés.
 //
-//   node scripts/everynoise/embed.mjs [--concurrency 4] [--max 1000]
+//   node scripts/everynoise/embed.mjs [--per-genre 10] [--max 1000] [--shard 0/4]
+// --per-genre : seulement les N premiers extraits de chaque genre (les suivants pourront être ajoutés plus tard).
+// --shard i/n : ne traite que la part i des n parts ; lancer n processus (un par cœur) va n fois plus vite.
 import { readFile, appendFile } from 'fs/promises';
 import { join } from 'path';
 import * as ort from 'onnxruntime-web';
@@ -21,6 +23,9 @@ import { arg, DATA, ROOT, fetchRetry } from './common.mjs';
 ort.env.wasm.numThreads = 1;
 const CONCURRENCY = Number(arg('concurrency', 4));
 const MAX = Number(arg('max', Infinity));
+const PER_GENRE = Number(arg('per-genre', Infinity));
+const [SHARD, SHARDS] = arg('shard', '0/1').split('/').map(Number);
+const shardOf = (url) => { let h = 0; for (const c of url) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % SHARDS; };
 const PATCH = 128;
 const WINDOW = HOP * (PATCH - 1) + FRAME;
 // Mêmes réglages que public/worker.js
@@ -82,7 +87,8 @@ async function main() {
   const outFile = join(DATA, 'embeddings.jsonl');
   const failFile = join(DATA, 'failed.jsonl');
   const skip = new Set([...(await readJsonl(outFile)), ...(await readJsonl(failFile))].map((r) => r.url));
-  const urls = [...new Set(catalog.flatMap((g) => g.samples.map((s) => s.url)))].filter((u) => !skip.has(u)).slice(0, MAX);
+  const urls = [...new Set(catalog.flatMap((g) => g.samples.slice(0, PER_GENRE).map((s) => s.url)))]
+    .filter((u) => !skip.has(u) && shardOf(u) === SHARD).slice(0, MAX);
   console.log(`${urls.length} extraits à traiter (${skip.size} déjà faits ou en échec)`);
   if (!urls.length) return;
 
